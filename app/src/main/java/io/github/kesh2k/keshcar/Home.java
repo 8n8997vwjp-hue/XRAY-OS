@@ -87,7 +87,7 @@ import java.util.Scanner;
  * Everything is built in code with plain Android views to stay light on cheap head units.
  */
 public class Home extends Activity {
-  static final int TXT = 0xFFF8FAFC, MUTED = 0xB3FFFFFF, ACCENT = 0xFFFF4D6D, GLASS = 0x40000000, LINE = 0x22FFFFFF;
+  static final int TXT = 0xFFF8FAFC, MUTED = 0xB3FFFFFF, ACCENT = 0xFF0A84FF, GLASS = 0xFF202126, LINE = 0x22FFFFFF;
   static final String USER_AGENT = "KeshCar/1.0 (+https://github.com/Kesh-2k/kesh-car-launcher)";
 
   /**
@@ -96,10 +96,10 @@ public class Home extends Activity {
    * are skipped when missing. A slot with nothing installed shows "+".
    */
   static final String[][][] DEFAULTS = {
-      {{"com.waze", null}},
+      {{"ru.yandex.yandexnavi", null}, {"com.waze", null}},
       {{"com.google.android.apps.maps", null}},
       {{"com.google.android.youtube", null}, {"com.google.android.apps.youtube.music", null}},
-      {{"com.spotify.music", null}},
+      {{"ru.yandex.music", null}, {"com.spotify.music", null}},
       {{"com.jancar.radio", null}, {"com.syu.radio", null}, {"com.microntek.radio", null}, {"com.android.fmradio", null}},
       {{"com.jancar.bluetooth", "com.jancar.bluetooth.activity.MainActivity"}, {"com.syu.bt", null}, {"com.microntek.bluetooth", null},
           {"com.google.android.dialer", null}, {"com.android.dialer", null}},
@@ -108,6 +108,7 @@ public class Home extends Activity {
 
   final Handler ui = new Handler(Looper.getMainLooper());
   FrameLayout root, drawer;
+  TextView calendarTitle, calendarWeek;
   TextView streetLabel, clock, dockTemp, speedNum, street, mTitle, mArtist, mApp;
   ImageView mArt, mBg;
   Btn bPrev, bPlay, bNext;
@@ -227,9 +228,7 @@ public class Home extends Activity {
 
   View build() {
     root = new FrameLayout(this);
-    root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF1E1B4B, 0xFF4C1D95, 0xFF831843, 0xFF7F1D1D}));
-    root.addView(glow(0x66EC4899, 700), glowLp(700, Gravity.TOP | Gravity.END, 250, -300));
-    root.addView(glow(0x553B82F6, 600), glowLp(600, Gravity.BOTTOM | Gravity.START, -250, 250));
+    root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF101114, 0xFF202228}));
 
     LinearLayout main = new LinearLayout(this);
     main.setPadding(dp(14), dp(14), dp(14), dp(14));
@@ -250,7 +249,13 @@ public class Home extends Activity {
     quick.setOrientation(LinearLayout.HORIZONTAL);
     quick.setGravity(Gravity.CENTER);
     right.addView(quick, new LinearLayout.LayoutParams(-1, dp(170)));
-    buildStatus();
+    quick.setOrientation(LinearLayout.VERTICAL);
+    calendarTitle = text(24, TXT, "sans-serif-medium");
+    calendarTitle.setGravity(Gravity.CENTER);
+    quick.addView(calendarTitle, new LinearLayout.LayoutParams(-1, -2));
+    calendarWeek = text(15, MUTED, "sans-serif-medium");
+    calendarWeek.setGravity(Gravity.CENTER);
+    quick.addView(calendarWeek, new LinearLayout.LayoutParams(-1, -2));
     LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(-1, 0, 1);
     mlp.topMargin = dp(14);
     right.addView(buildMedia(), mlp);
@@ -1138,8 +1143,11 @@ public class Home extends Activity {
       final boolean empty = ic == null;
       ImageView v = new ImageView(this);
       v.setImageDrawable(empty ? new Plus() : ic);
-      v.setPadding(dp(8), dp(8), dp(8), dp(8));
-      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(80), dp(80));
+      v.setPadding(dp(9), dp(9), dp(9), dp(9));
+      GradientDrawable tile = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF454850, 0xFF292B31});
+      tile.setCornerRadius(dp(15));
+      v.setBackground(tile);
+      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(58), dp(58));
       lp.topMargin = dp(6);
       dockApps.addView(v, lp);
       if (empty) v.setAlpha(0.6f);
@@ -1807,6 +1815,21 @@ public class Home extends Activity {
     // short weekday + day/month in the device's order, e.g. "SAT 11/14" / "SÁB 14/11"
     if (datePattern == null) datePattern = DateFormat.getBestDateTimePattern(loc, "EEEddMM");
     setIfChanged(dockTemp, new SimpleDateFormat(datePattern, loc).format(now).replace(".", "").replace(",", "").toUpperCase(loc));
+    if (calendarTitle != null) {
+      Locale ru = new Locale("ru", "RU");
+      calendarTitle.setText(new SimpleDateFormat("d MMMM", ru).format(now));
+      Calendar week = Calendar.getInstance();
+      int today = week.get(Calendar.DAY_OF_WEEK);
+      week.add(Calendar.DAY_OF_MONTH, -((today + 5) % 7));
+      StringBuilder days = new StringBuilder();
+      for (int j = 0; j < 7; j++) {
+        if (j > 0) days.append("  ");
+        int day = week.get(Calendar.DAY_OF_MONTH);
+        days.append(j == (today + 5) % 7 ? "[" + day + "]" : String.valueOf(day));
+        week.add(Calendar.DAY_OF_MONTH, 1);
+      }
+      calendarWeek.setText("ПН  ВТ  СР  ЧТ  ПТ  СБ  ВС\n" + days);
+    }
     boolean n = isNight();
     if (n != dark) { dark = n; applyNight(); }
   }
@@ -2108,6 +2131,7 @@ public class Home extends Activity {
   // ---------- weather (Open-Meteo, no key) ----------
 
   void maybeWeather() {
+    if (wIc == null) return;
     long now = SystemClock.elapsedRealtime();
     if (lastWeatherAt != 0 && now - lastWeatherAt < 30 * 60_000L) return;
     // no position at all yet: wait for one (onLocation/showSavedLoc call this again)
