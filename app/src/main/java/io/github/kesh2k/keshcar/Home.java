@@ -96,15 +96,12 @@ public class Home extends Activity {
    * are skipped when missing. A slot with nothing installed shows "+".
    */
   static final String[][][] DEFAULTS = {
-      {{"ru.yandex.yandexnavi", null}, {"com.waze", null}},
-      {{"com.google.android.apps.maps", null}},
-      {{"com.google.android.youtube", null}, {"com.google.android.apps.youtube.music", null}},
+      {{"ru.yandex.yandexnavi", null}, {"com.waze", null}, {"com.google.android.apps.maps", null}},
       {{"ru.yandex.music", null}, {"com.spotify.music", null}},
-      {{"com.jancar.radio", null}, {"com.syu.radio", null}, {"com.microntek.radio", null}, {"com.android.fmradio", null}},
-      {{"com.jancar.bluetooth", "com.jancar.bluetooth.activity.MainActivity"}, {"com.syu.bt", null}, {"com.microntek.bluetooth", null},
-          {"com.google.android.dialer", null}, {"com.android.dialer", null}},
+      {{"com.suding.speedplay", null}, {"com.zjinnova.zlink", null}, {"com.tlink5", null}},
+      {{"com.android.settings", null}, {"com.jancar.settings", null}},
   };
-  static final int SLOTS = 6;
+  static final int SLOTS = 4;
 
   final Handler ui = new Handler(Looper.getMainLooper());
   FrameLayout root, drawer;
@@ -250,7 +247,7 @@ public class Home extends Activity {
     quick.setGravity(Gravity.CENTER);
     right.addView(quick, new LinearLayout.LayoutParams(-1, dp(170)));
     quick.setOrientation(LinearLayout.VERTICAL);
-    calendarTitle = text(24, TXT, "sans-serif-medium");
+    calendarTitle = text(32, TXT, "sans-serif-medium");
     calendarTitle.setGravity(Gravity.CENTER);
     quick.addView(calendarTitle, new LinearLayout.LayoutParams(-1, -2));
     calendarWeek = text(15, MUTED, "sans-serif-medium");
@@ -297,7 +294,7 @@ public class Home extends Activity {
       return;
     }
     rightPanel.setVisibility(View.VISIBLE);
-    int pw = panelSize == PANEL_AUTO ? Math.min(dp(470), Math.round(w * 0.25f)) : Math.round(w * panelSize / 100f);
+    int pw = panelSize == PANEL_AUTO ? Math.min(dp(470), Math.round(w * 0.36f)) : Math.round(w * panelSize / 100f);
     pw = Math.max(pw, dp(220));
     int innerH = h - dp(28);
     boolean shortScreen = innerH < dp(560);
@@ -341,10 +338,12 @@ public class Home extends Activity {
     clock = text(26, TXT, "sans-serif-medium");
     clock.setGravity(Gravity.CENTER);
     clock.setOnLongClickListener(v -> { if (!open("com.jancar.settings", null)) start(new Intent(android.provider.Settings.ACTION_SETTINGS)); return true; });
+    clock.setVisibility(View.GONE);
     d.addView(clock);
     dockTemp = text(13, MUTED, "sans-serif-medium");
     dockTemp.setGravity(Gravity.CENTER);
     dockTemp.setLetterSpacing(0.06f);
+    dockTemp.setVisibility(View.GONE);
     d.addView(dockTemp);
     dockApps = new LinearLayout(this);
     dockApps.setOrientation(LinearLayout.VERTICAL);
@@ -396,6 +395,7 @@ public class Home extends Activity {
     dlp.topMargin = dp(12);
     pager.addView(dl, dlp);
     dotsBar = dl;
+    dl.setVisibility(View.GONE);
     pager.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, orr, ob) -> placePages(false));
     paintDots();
     return pager;
@@ -1817,7 +1817,7 @@ public class Home extends Activity {
     setIfChanged(dockTemp, new SimpleDateFormat(datePattern, loc).format(now).replace(".", "").replace(",", "").toUpperCase(loc));
     if (calendarTitle != null) {
       Locale ru = new Locale("ru", "RU");
-      calendarTitle.setText(new SimpleDateFormat("d MMMM", ru).format(now));
+      calendarTitle.setText(new SimpleDateFormat("HH:mm", ru).format(now));
       Calendar week = Calendar.getInstance();
       int today = week.get(Calendar.DAY_OF_WEEK);
       week.add(Calendar.DAY_OF_MONTH, -((today + 5) % 7));
@@ -1828,7 +1828,7 @@ public class Home extends Activity {
         days.append(j == (today + 5) % 7 ? "[" + day + "]" : String.valueOf(day));
         week.add(Calendar.DAY_OF_MONTH, 1);
       }
-      calendarWeek.setText("ПН  ВТ  СР  ЧТ  ПТ  СБ  ВС\n" + days);
+      calendarWeek.setText(new SimpleDateFormat("EEEE, d MMMM", ru).format(now) + "\nПН  ВТ  СР  ЧТ  ПТ  СБ  ВС\n" + days);
     }
     boolean n = isNight();
     if (n != dark) { dark = n; applyNight(); }
