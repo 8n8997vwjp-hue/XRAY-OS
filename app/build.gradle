@@ -9,7 +9,7 @@ android {
   namespace 'io.github.kesh2k.keshcar'
   compileSdk 34
   defaultConfig {
-    applicationId 'io.github.kesh2k.keshcar'
+    applicationId 'io.github.xrayos.launcher'
     minSdk 24
     targetSdk 30
     versionCode 5

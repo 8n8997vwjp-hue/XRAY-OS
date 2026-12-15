@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name" translatable="false">Kesh Car</string>
+  <string name="app_name" translatable="false">XRAY OS</string>
   <string name="osm_attribution">© OpenStreetMap contributors</string>
 
   <!-- map -->
